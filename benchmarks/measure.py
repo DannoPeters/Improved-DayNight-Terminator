@@ -112,9 +112,16 @@ def measure(codeDir):
     sys.path.insert(0, codeDir)
     os.chdir(codeDir)
     importOutput = io.StringIO()
-    with contextlib.redirect_stdout(importOutput):
-        import superdarn_calcSun as calcSun
-        import superdarn_geographicConverter as geoConv
+    try:
+        with contextlib.redirect_stdout(importOutput):
+            import superdarn_calcSun as calcSun
+            import superdarn_geographicConverter as geoConv
+    except Exception as error:
+        #the code crashes on import, so it can't be timed, only the source can be measured
+        results = staticMetrics(codeDir)
+        results['importError'] = type(error).__name__ + ': ' + str(error)
+        results['checks'] = runChecks(None, None, codeDir, importOutput.getvalue())
+        return results
 
     #name: (function to time, number of calls)
     benchmarks = {  'getJD':            (lambda: calcSun.getJD(date), 5000),
