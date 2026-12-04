@@ -370,15 +370,16 @@ def getJD(date):
     """Calculate the julian date from a python datetime object.
     """
 
-    from dateutil.relativedelta import relativedelta
-    
-    if date.month < 2: 
-        date.replace(year=date.year-1)
-        date += relativedelta(month=12)
+    #January and February count as months 13 and 14 of the previous year (Meeus, Astronomical Algorithms ch. 7)
+    year = date.year
+    month = date.month
+    if month <= 2:
+        year -= 1
+        month += 12
 
-    A = numpy.floor(date.year/100.)
-    B = 2. - A + numpy.floor(A/4.)
-    julianDate2000 = numpy.floor(365.25*(date.year + 4716.)) + numpy.floor(30.6001*(date.month+1)) + date.day + B - 1524.5
+    A = year//100
+    B = 2 - A + A//4
+    julianDate2000 = math.floor(365.25*(year + 4716)) + math.floor(30.6001*(month + 1)) + date.day + B - 1524.5
     julianDate2000 = julianDate2000 + date.hour/24.0 + date.minute/1440.0 + date.second/86400.0
     return julianDate2000
 

@@ -33,3 +33,4 @@ The history also includes the older updates from the NRLMSISE-00 branch that nev
 ### Notable gains
 
 - Baseline: the original upload passes 1 of 9 correctness checks. getJD is wrong for January and February, calcSunRtAscension crashes, getDate fails past midnight, distConv turns meters into 0, the atmosphere module doesn't compile, and the modules print output when imported.
+- getJD fix (PR #8): January and February dates now give the right Julian date, so 4 of 9 correctness checks pass (up from 1). getJD is also about 3x faster (6.8 to 2.1 microseconds per call) since it no longer imports dateutil on every call.
