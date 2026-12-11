@@ -387,7 +387,8 @@ def getJD(date):
 
 def getDate(minPastMidnight, date=datetime.datetime(2000,1,1)):
     """Calculate the python datetime object from a given fractional minutes past midnight and pyhton date time object
-    Times before 0 or past 1440 minutes fall on the previous/next day, NaN (no event) returns None
+    Times before 0 or past 1440 minutes fall on the previous/next day
+    NaN (no event, polar day/night) returns None, so sunRise/sunSet/civilRise/... return None on those days
     """
     if numpy.isnan(minPastMidnight):
         return None
@@ -439,17 +440,18 @@ def astroSet(date, lat, lon, elevation=0, UTCoffset=0, daylightSavings=0):
 
 def twilightType(date, lat, lon, elevation=0, UTCoffset=0, daylightSavings=0):
     """Classify the sky at a local date-time: ['DAY', 4], ['CIV', 3], ['NAU', 2], ['AST', 1] or ['NYT', 0]
+    Uses the sun's elevation at that moment against the same thresholds as calcSunRiseSet
     """
-    julianDate2000 = getJD(date)
-    #noon elevation of the sun, decides polar day/night when it never crosses a depression
-    noonElevation = 90.0 - abs(lat - calcSunDeclination(calcTimeJulianCent(julianDate2000)))
-    depression = {"Daylight": 0, "Civil": 5.2, "Nautical": 11.2, "Astronomical": 17.2}
-    for twilight, code in (("Daylight", ['DAY', 4]), ("Civil", ['CIV', 3]), ("Nautical", ['NAU', 2]), ("Astronomical", ['AST', 1])):
-        Rise, Set = calcSunRiseSet(julianDate2000, lat, lon, UTCoffset, daylightSavings, elevation, twilight)
-        if numpy.isnan(Rise) or numpy.isnan(Set):
-            if noonElevation > -0.83 - depression[twilight]:
-                return code #sun stays above this depression all day
-        elif getDate(Rise, date) <= date < getDate(Set, date):
+    utcMinutes = date.hour*60.0 + date.minute + date.second/60.0 - (UTCoffset*60.0 + (60.0 if daylightSavings else 0.0))
+    t = calcTimeJulianCent(getJD(date.replace(hour=0, minute=0, second=0, microsecond=0)) + utcMinutes/1440.0)
+    trueSolarTime = (utcMinutes + calcEquationOfTime(t) + 4.0*lon) % 1440.0
+    hourAngle = numpy.radians(trueSolarTime/4.0 - 180.0)
+    latRad = numpy.radians(lat)
+    decRad = numpy.radians(calcSunDeclination(t))
+    sunElevation = numpy.degrees(numpy.arcsin(numpy.sin(latRad)*numpy.sin(decRad) + numpy.cos(latRad)*numpy.cos(decRad)*numpy.cos(hourAngle)))
+    horizon = -0.83 - 2.076*numpy.sqrt(elevation)/60 #same refraction and altitude correction as calcHourAngleSunrise
+    for depression, code in ((0, ['DAY', 4]), (5.2, ['CIV', 3]), (11.2, ['NAU', 2]), (17.2, ['AST', 1])):
+        if sunElevation > horizon - depression:
             return code
     return ['NYT', 0]
 

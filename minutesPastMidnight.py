@@ -197,13 +197,13 @@ def calcEquationOfTime( t ):
     return numpy.degrees(Etime*4.0) # in minutes of time
 
 
-def calcHourAngleSunrise( lat, solarDec, altitude=0 ):
+def calcHourAngleSunrise( lat, solarDec, altitude=0, solarDepression=0 ):
     """Calculate the hour angle of the sun at sunrise for the latitude (in radians)
     """
     latRad = numpy.radians(lat)
     sdRad  = numpy.radians(solarDec)
     altCorr = -2.076*numpy.sqrt(altitude)/60
-    HAarg = ( numpy.sin(numpy.radians(-0.83+altCorr) ) - (numpy.sin(latRad)*numpy.sin(sdRad)) ) / ( numpy.cos(latRad)*numpy.cos(sdRad) )
+    HAarg = ( numpy.sin(numpy.radians(-0.83+altCorr-solarDepression) ) - (numpy.sin(latRad)*numpy.sin(sdRad)) ) / ( numpy.cos(latRad)*numpy.cos(sdRad) )
     with numpy.errstate(invalid="ignore"): #NaN when the sun never reaches this depression (polar day/night)
         HA = numpy.arccos(HAarg)
     return HA # in radians (for sunset, use -HA)
@@ -298,7 +298,7 @@ def calcSunRiseSetUTC( julianDate2000, latitude, longitude, altitude=0, type="Da
     t = calcTimeJulianCent(julianDate2000)
     eqTime = calcEquationOfTime(t)
     solarDec = calcSunDeclination(t)
-    hourAngle = calcHourAngleSunrise(latitude, solarDec, altitude)
+    hourAngle = calcHourAngleSunrise(latitude, solarDec, altitude, Degrees[type])
     # Rise time
     delta = longitude + numpy.degrees(hourAngle)
     riseTimeUTC = 720. - (4.0 * delta) - eqTime # in minutes
