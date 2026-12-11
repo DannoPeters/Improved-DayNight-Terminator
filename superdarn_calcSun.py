@@ -213,7 +213,8 @@ def calcHourAngleSunrise( lat, solarDec, solarDepression=0, altitude=0):
     atmosphericCorr = (pressure/101)*(283/(273+temperature))
     altCorr = -2.076*numpy.sqrt(altitude)/60 #simple version more complex is below (appear to agree within error)
     HAarg = (numpy.sin(numpy.radians(-0.83*atmosphericCorr+altCorr) - numpy.radians(solarDepression) ) - (numpy.sin(LattitudeRad)*numpy.sin(solarDecRad )) ) / ( numpy.cos(LattitudeRad)*numpy.cos(solarDecRad ) )
-    HA = numpy.arccos(HAarg)
+    with numpy.errstate(invalid="ignore"): #NaN when the sun never reaches this depression (polar day/night)
+        HA = numpy.arccos(HAarg)
     return HA # in radians (for sunset, use -HA)
 
 #assumes earth is round, induces slight errors (+/- 10 sec) for high lattitudes 
@@ -235,9 +236,7 @@ def calcAzEl( t, localtime, latitude, longitude, zone=0, scatteringAngle=0):
     solarTimeFix = eqTime + 4.0 * longitude - 60.0 * zone
     earthRadVec = calcSunRadVector(t)
 
-    trueSolarTime = localtime + solarTimeFix
-    while trueSolarTime > 1440:
-        trueSolarTime -= 1440.
+    trueSolarTime = (localtime + solarTimeFix) % 1440.0
 
     hourAngle = trueSolarTime / 4.0 - 180.0
     if hourAngle < -180.: 
@@ -331,31 +330,12 @@ def calcSunRiseSet( julianDate2000, latitude, longitude, timezone, dst, altitude
     """Calculate sunrise/sunset the given day at the given location on earth (in minutes)
     """
     rtimeUTC, stimeUTC = calcSunRiseSetUTC(julianDate2000, latitude, longitude, altitude, twilight)
-    # calculate local sunrise time (in minutes)
-    rnewTimeUTC, snewTimeUTC = calcSunRiseSetUTC(julianDate2000 + rtimeUTC/1440.0, latitude, longitude, altitude, twilight)
-    rtimeLocal = rnewTimeUTC + (timezone * 60.0)
-    rtimeLocal += 60.0 if dst else 0.0
-    if rtimeLocal < 0.0 or rtimeLocal >= 1440.0: 
-        jday = julianDate2000
-        increment = 1. if rtimeLocal < 0. else -1.
-        while rtimeLocal < 0.0 or rtimeLocal >= 1440.0:
-            rtimeLocal += increment * 1440.0
-            jday -= increment
-    # calculate local sunset time (in minutes)
-    rnewTimeUTC, snewTimeUTC = calcSunRiseSetUTC(julianDate2000 + stimeUTC/1440.0, latitude, longitude, altitude, twilight)
-    stimeLocal = snewTimeUTC + (timezone * 60.0)
-    stimeLocal += 60.0 if dst else 0.0
-    if stimeLocal < 0.0 or stimeLocal >= 1440.0: 
-        jday = julianDate2000
-        increment = 1. if stimeLocal < 0. else -1.
-        while stimeLocal < 0.0 or stimeLocal >= 1440.0:
-            stimeLocal += increment * 1440.0
-            jday -= increment
-    # return
-    if math.isnan(float(rtimeLocal)):
-        rtimeLocal = 0
-    if math.isnan(float(stimeLocal)):
-        stimeLocal = 0
+    offset = timezone * 60.0 + (60.0 if dst else 0.0)
+    # refine each event using the sun's position at that time, then convert to local time
+    rtimeLocal = calcSunRiseSetUTC(julianDate2000 + rtimeUTC/1440.0, latitude, longitude, altitude, twilight)[0] + offset
+    stimeLocal = calcSunRiseSetUTC(julianDate2000 + stimeUTC/1440.0, latitude, longitude, altitude, twilight)[1] + offset
+    # not wrapped into 0-1440: an event on the previous/next day stays negative/past 1440 so getDate gives the right day
+    # NaN when the sun never crosses that depression on this day (polar day/night)
     return rtimeLocal, stimeLocal
 
 
@@ -407,12 +387,12 @@ def getJD(date):
 
 def getDate(minPastMidnight, date=datetime.datetime(2000,1,1)):
     """Calculate the python datetime object from a given fractional minutes past midnight and pyhton date time object
+    Times before 0 or past 1440 minutes fall on the previous/next day, NaN (no event) returns None
     """
-    hour =int(numpy.trunc(minPastMidnight/60))
-    minute = int(numpy.trunc(minPastMidnight-numpy.trunc(minPastMidnight/60)*60))
-    second = int(numpy.trunc(minPastMidnight*60-numpy.trunc(minPastMidnight/60)*3600-numpy.trunc(minPastMidnight-numpy.trunc(minPastMidnight/60)*60)*60))
-    date2 = datetime.datetime(date.year,date.month,date.day, hour, minute, second)
-    return date2
+    if numpy.isnan(minPastMidnight):
+        return None
+    midnight = datetime.datetime(date.year, date.month, date.day)
+    return midnight + datetime.timedelta(seconds=int(numpy.floor(minPastMidnight*60)))
 
 #######################################################################################################################################################
 
@@ -458,45 +438,20 @@ def astroSet(date, lat, lon, elevation=0, UTCoffset=0, daylightSavings=0):
     return Set
 
 def twilightType(date, lat, lon, elevation=0, UTCoffset=0, daylightSavings=0):
-    sun = { 'sunRise': 0,
-            'sunSet': 0,
-            'civilRise': 0,
-            'civilSet': 0,
-            'nauticalRise': 0,
-            'nauticalSet': 0,
-            'astroRise': 0,
-            'astroSet': 0}
-
-    sun['sunRise'], sun['sunSet'] = calcSunRiseSet(getJD(date), lat, lon, UTCoffset, daylightSavings, elevation)
-    sun['civilRise'], sun['civilSet'] = calcSunRiseSet(getJD(date), lat, lon, UTCoffset, daylightSavings, elevation, 'Civil')
-    sun['nauticalRise'], sun['nauticalSet'] = calcSunRiseSet(getJD(date), lat, lon, UTCoffset, daylightSavings, elevation, 'Nautical')
-    sun['astroRise'], sun['astroSet'] = calcSunRiseSet(getJD(date), lat, lon, UTCoffset, daylightSavings, elevation, 'Astronomical')
-    twilight = ['TST', -1]
-    for event in sun:
-        sun[event] = getDate(sun[event], date)
-    if sun['sunRise'] == sun['sunSet']:
-        twilight = ['DAY', 4]
-    else:
-        if date < sun['astroRise'] and sun['astroRise'] != 0:
-            twilight = ['NYT', 0]
-        elif date < sun['nauticalRise'] and sun['nauticalRise'] != 0:
-            twilight = ['AST', 1]
-        elif date < sun['civilRise'] and sun['civilRise'] != 0:
-            twilight = ['NAU', 2]
-        elif date < sun['sunRise'] and sun['sunRise'] != 0:
-            twilight = ['CIV', 3]
-        elif date < sun['sunSet'] and sun['sunSet'] != 0:
-            twilight = ['DAY', 4]
-        elif date < sun['civilSet'] and sun['civilSet'] != 0:
-            twilight = ['CIV', 3]
-        elif date < sun['nauticalSet'] and sun['nauticalSet'] != 0:
-            twilight = ['NAU', 2]
-        elif date < sun['astroSet'] and sun['astroSet'] != 0:
-            twilight = ['AST', 1]
-        else:
-            twilight = ['NYT', 0]
-
-    return twilight
+    """Classify the sky at a local date-time: ['DAY', 4], ['CIV', 3], ['NAU', 2], ['AST', 1] or ['NYT', 0]
+    """
+    julianDate2000 = getJD(date)
+    #noon elevation of the sun, decides polar day/night when it never crosses a depression
+    noonElevation = 90.0 - abs(lat - calcSunDeclination(calcTimeJulianCent(julianDate2000)))
+    depression = {"Daylight": 0, "Civil": 5.2, "Nautical": 11.2, "Astronomical": 17.2}
+    for twilight, code in (("Daylight", ['DAY', 4]), ("Civil", ['CIV', 3]), ("Nautical", ['NAU', 2]), ("Astronomical", ['AST', 1])):
+        Rise, Set = calcSunRiseSet(julianDate2000, lat, lon, UTCoffset, daylightSavings, elevation, twilight)
+        if numpy.isnan(Rise) or numpy.isnan(Set):
+            if noonElevation > -0.83 - depression[twilight]:
+                return code #sun stays above this depression all day
+        elif getDate(Rise, date) <= date < getDate(Set, date):
+            return code
+    return ['NYT', 0]
 
 
 def test():
@@ -514,4 +469,5 @@ def test():
     print("Date: {date}    Sunrise: {Rise}    Sunset: {Set}".format(Rise=Rise, Set=Set, date=date))
     return
 
-test()
+if __name__ == "__main__":
+    test()
