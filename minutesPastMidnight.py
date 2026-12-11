@@ -163,7 +163,7 @@ def calcSunRtAscension( t ):
     SunLong = calcSunApparentLong(t)
     tananum = ( numpy.cos(numpy.radians(e)) * numpy.sin(numpy.radians(SunLong)) )
     tanadenom = numpy.cos(numpy.radians(SunLong))
-    alpha = numpy.degrees(anumpy.arctan2(tananum, tanadenom))
+    alpha = numpy.degrees(numpy.arctan2(tananum, tanadenom))
     return alpha # in degrees
 
 
@@ -197,14 +197,15 @@ def calcEquationOfTime( t ):
     return numpy.degrees(Etime*4.0) # in minutes of time
 
 
-def calcHourAngleSunrise( lat, solarDec, altitude=0 ):
+def calcHourAngleSunrise( lat, solarDec, altitude=0, solarDepression=0 ):
     """Calculate the hour angle of the sun at sunrise for the latitude (in radians)
     """
     latRad = numpy.radians(lat)
     sdRad  = numpy.radians(solarDec)
     altCorr = -2.076*numpy.sqrt(altitude)/60
-    HAarg = ( numpy.sin(numpy.radians(-0.83+altCorr) ) - (numpy.sin(latRad)*numpy.sin(sdRad)) ) / ( numpy.cos(latRad)*numpy.cos(sdRad) )
-    HA = numpy.arccos(HAarg);
+    HAarg = ( numpy.sin(numpy.radians(-0.83+altCorr-solarDepression) ) - (numpy.sin(latRad)*numpy.sin(sdRad)) ) / ( numpy.cos(latRad)*numpy.cos(sdRad) )
+    with numpy.errstate(invalid="ignore"): #NaN when the sun never reaches this depression (polar day/night)
+        HA = numpy.arccos(HAarg)
     return HA # in radians (for sunset, use -HA)
 
 
@@ -217,9 +218,7 @@ def calcAzEl( t, localtime, latitude, longitude, zone=0, scatteringAngle=0):
     solarTimeFix = eqTime + 4.0 * longitude - 60.0 * zone
     earthRadVec = calcSunRadVector(t)
 
-    trueSolarTime = localtime + solarTimeFix
-    while trueSolarTime > 1440:
-        trueSolarTime -= 1440.
+    trueSolarTime = (localtime + solarTimeFix) % 1440.0
 
     hourAngle = trueSolarTime / 4.0 - 180.0
     if hourAngle < -180.: 
@@ -299,7 +298,7 @@ def calcSunRiseSetUTC( julianDate2000, latitude, longitude, altitude=0, type="Da
     t = calcTimeJulianCent(julianDate2000)
     eqTime = calcEquationOfTime(t)
     solarDec = calcSunDeclination(t)
-    hourAngle = calcHourAngleSunrise(latitude, solarDec, altitude)
+    hourAngle = calcHourAngleSunrise(latitude, solarDec, altitude, Degrees[type])
     # Rise time
     delta = longitude + numpy.degrees(hourAngle)
     riseTimeUTC = 720. - (4.0 * delta) - eqTime # in minutes
@@ -313,27 +312,12 @@ def calcSunRiseSet( julianDate2000, latitude, longitude, timezone, dst, altitude
     """Calculate sunrise/sunset the given day at the given location on earth (in minutes)
     """
     rtimeUTC, stimeUTC = calcSunRiseSetUTC(julianDate2000, latitude, longitude, altitude, type)
-    # calculate local sunrise time (in minutes)
-    rnewTimeUTC, snewTimeUTC = calcSunRiseSetUTC(julianDate2000 + rtimeUTC/1440.0, latitude, longitude, altitude)
-    rtimeLocal = rnewTimeUTC + (timezone * 60.0)
-    rtimeLocal += 60.0 if dst else 0.0
-    if rtimeLocal < 0.0 or rtimeLocal >= 1440.0: 
-        jday = julianDate2000
-        increment = 1. if rtimeLocal < 0. else -1.
-        while rtimeLocal < 0.0 or rtimeLocal >= 1440.0:
-            rtimeLocal += increment * 1440.0
-            jday -= increment
-    # calculate local sunset time (in minutes)
-    rnewTimeUTC, snewTimeUTC = calcSunRiseSetUTC(julianDate2000 + stimeUTC/1440.0, latitude, longitude, altitude)
-    stimeLocal = snewTimeUTC + (timezone * 60.0)
-    stimeLocal += 60.0 if dst else 0.0
-    if stimeLocal < 0.0 or stimeLocal >= 1440.0: 
-        jday = julianDate2000
-        increment = 1. if stimeLocal < 0. else -1.
-        while stimeLocal < 0.0 or stimeLocal >= 1440.0:
-            stimeLocal += increment * 1440.0
-            jday -= increment
-    # return
+    offset = timezone * 60.0 + (60.0 if dst else 0.0)
+    # refine each event using the sun's position at that time, then convert to local time
+    rtimeLocal = calcSunRiseSetUTC(julianDate2000 + rtimeUTC/1440.0, latitude, longitude, altitude, type)[0] + offset
+    stimeLocal = calcSunRiseSetUTC(julianDate2000 + stimeUTC/1440.0, latitude, longitude, altitude, type)[1] + offset
+    # not wrapped into 0-1440: an event on the previous/next day stays negative/past 1440 so getDate gives the right day
+    # NaN when the sun never crosses that depression on this day (polar day/night)
     return rtimeLocal, stimeLocal
 
 
@@ -385,19 +369,20 @@ def getJD(date):
 
 def getDate(minPastMidnight, date=datetime.datetime(2000,1,1)):
     """Calculate the python datetime object from a given fractional minutes past midnight and pyhton date time object
+    Times before 0 or past 1440 minutes fall on the previous/next day, NaN (no event) returns None
     """
-    hour =int(numpy.trunc(minPastMidnight/60))
-    minute = int(numpy.trunc(minPastMidnight-numpy.trunc(minPastMidnight/60)*60))
-    second = int(numpy.trunc(minPastMidnight*60-numpy.trunc(minPastMidnight/60)*3600-numpy.trunc(minPastMidnight-numpy.trunc(minPastMidnight/60)*60)*60))
-    date2 = datetime.datetime(date.year,date.month,date.day, hour, minute, second)
-    return date2
+    if numpy.isnan(minPastMidnight):
+        return None
+    midnight = datetime.datetime(date.year, date.month, date.day)
+    return midnight + datetime.timedelta(seconds=int(numpy.floor(minPastMidnight*60)))
 
 
 
-date = datetime.datetime(2019,6,24)
-Rise, Set = calcSunRiseSet(getJD(date), +52.16, -106.54, -6, 0, 0)
-Rise = getDate(Rise, date)
-Set = getDate(Set, date)
-#Rise = "{HH}:{MM}:{SS}".format( HH=int(numpy.trunc(Rise/60)), MM= int(numpy.trunc(Rise-numpy.trunc(Rise/60)*60)), SS= int(numpy.trunc(Rise*60-numpy.trunc(Rise/60)*3600-numpy.trunc(Rise-numpy.trunc(Rise/60)*60)*60)))
-#Set = "{HH}:{MM}:{SS}".format(HH=int(numpy.trunc(Set/60)), MM= int(numpy.trunc(Set-numpy.trunc(Set/60)*60)), SS= int(numpy.trunc(Set*60-numpy.trunc(Set/60)*3600-numpy.trunc(Set-numpy.trunc(Set/60)*60)*60)))
-print("Date: {date}    Sunrise: {Rise}    Sunset: {Set}".format(Rise=Rise, Set=Set, date=date))
+if __name__ == "__main__":
+    date = datetime.datetime(2019,6,24)
+    Rise, Set = calcSunRiseSet(getJD(date), +52.16, -106.54, -6, 0, 0)
+    Rise = getDate(Rise, date)
+    Set = getDate(Set, date)
+    #Rise = "{HH}:{MM}:{SS}".format( HH=int(numpy.trunc(Rise/60)), MM= int(numpy.trunc(Rise-numpy.trunc(Rise/60)*60)), SS= int(numpy.trunc(Rise*60-numpy.trunc(Rise/60)*3600-numpy.trunc(Rise-numpy.trunc(Rise/60)*60)*60)))
+    #Set = "{HH}:{MM}:{SS}".format(HH=int(numpy.trunc(Set/60)), MM= int(numpy.trunc(Set-numpy.trunc(Set/60)*60)), SS= int(numpy.trunc(Set*60-numpy.trunc(Set/60)*3600-numpy.trunc(Set-numpy.trunc(Set/60)*60)*60)))
+    print("Date: {date}    Sunrise: {Rise}    Sunset: {Set}".format(Rise=Rise, Set=Set, date=date))
