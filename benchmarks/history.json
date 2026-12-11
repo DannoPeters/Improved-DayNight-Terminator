@@ -214,20 +214,20 @@
     "ref": "working tree"
   },
   {
-    "lines": 966,
-    "operations": 1043,
+    "lines": 969,
+    "operations": 1069,
     "functions": 63,
     "brokenFiles": 1,
     "times": {
-      "getJD": 1.196426200476708,
-      "calcSunRiseSet": 213.2518600046751,
-      "twilightType": 235.6990800035419,
-      "calcTerminator": 195919.0653336312,
-      "radialDistance": 1339.9437599946395
+      "getJD": 1.0303827999450732,
+      "calcSunRiseSet": 141.1901579995174,
+      "twilightType": 35.94534002331784,
+      "calcTerminator": 109950.5566659597,
+      "radialDistance": 799.1977400160977
     },
-    "computeTime": 197709.15645983454,
-    "peakMemory": 33184,
-    "executedOperations": 2979933,
+    "computeTime": 110927.92028679857,
+    "peakMemory": 33137,
+    "executedOperations": 2977260,
     "checks": {
       "getJD August": true,
       "getJD J2000": true,
