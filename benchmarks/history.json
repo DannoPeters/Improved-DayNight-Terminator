@@ -183,5 +183,34 @@
     },
     "label": "PR #2 benchmarks",
     "ref": "working tree"
+  },
+  {
+    "lines": 1024,
+    "operations": 1146,
+    "functions": 63,
+    "brokenFiles": 1,
+    "times": {
+      "getJD": 1.221038994845003,
+      "calcSunRiseSet": 173.87124593369663,
+      "twilightType": 763.4561398299411,
+      "calcTerminator": 129498.17668413743,
+      "radialDistance": 813.0485797300935
+    },
+    "computeTime": 131249.773688626,
+    "peakMemory": 33137,
+    "executedOperations": 2996354,
+    "checks": {
+      "getJD August": true,
+      "getJD J2000": true,
+      "getJD January": true,
+      "getJD February": true,
+      "calcSunRtAscension": false,
+      "getDate past midnight": false,
+      "distConv meters": false,
+      "atmosphere imports": false,
+      "quiet import": false
+    },
+    "label": "PR #8 getJD fix",
+    "ref": "working tree"
   }
 ]
