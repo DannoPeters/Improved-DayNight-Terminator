@@ -5,14 +5,14 @@
     "functions": 63,
     "brokenFiles": 1,
     "times": {
-      "getJD": 3.3690451993606985,
-      "calcSunRiseSet": 139.20422596856952,
-      "twilightType": 517.158440197818,
-      "calcTerminator": 113772.5396741492,
-      "radialDistance": 505.8330396423116
+      "getJD": 3.9856073912233114,
+      "calcSunRiseSet": 205.13270399533212,
+      "twilightType": 692.153069539927,
+      "calcTerminator": 169203.982669084,
+      "radialDistance": 726.3949100160971
     },
-    "computeTime": 114938.10442515726,
-    "peakMemory": 33303,
+    "computeTime": 170831.6489600266,
+    "peakMemory": 33397,
     "executedOperations": 2996424,
     "checks": {
       "getJD August": true,
@@ -25,23 +25,52 @@
       "atmosphere imports": false,
       "quiet import": false
     },
-    "label": "Original upload (2019-09-16)",
+    "label": "Original upload\n(2019-09-16)",
     "ref": "c73a666"
   },
   {
+    "lines": 1018,
+    "operations": 1154,
+    "functions": 63,
+    "brokenFiles": 1,
+    "times": {
+      "getJD": 6.72085719415918,
+      "calcSunRiseSet": 267.41245796438307,
+      "twilightType": 682.631770032458,
+      "calcTerminator": 153908.9463185519,
+      "radialDistance": 644.6279498049989
+    },
+    "computeTime": 155510.3393535479,
+    "peakMemory": 33209,
+    "executedOperations": 2996409,
+    "checks": {
+      "getJD August": true,
+      "getJD J2000": false,
+      "getJD January": false,
+      "getJD February": false,
+      "calcSunRtAscension": false,
+      "getDate past midnight": false,
+      "distConv meters": false,
+      "atmosphere imports": false,
+      "quiet import": false
+    },
+    "label": "Legacy code removed\n(NRLMSISE-00 branch, 2019-09-19)",
+    "ref": "d913757"
+  },
+  {
     "lines": 1022,
     "operations": 1154,
     "functions": 63,
     "brokenFiles": 1,
     "times": {
-      "getJD": 3.5016049980185926,
-      "calcSunRiseSet": 129.03247796930373,
-      "twilightType": 515.3518699808046,
-      "calcTerminator": 114282.03833444665,
-      "radialDistance": 524.2977396119386
+      "getJD": 4.735567595344037,
+      "calcSunRiseSet": 168.2838900014758,
+      "twilightType": 662.9209400853142,
+      "calcTerminator": 153619.9456701676,
+      "radialDistance": 910.3922598296776
     },
-    "computeTime": 115454.22202700672,
-    "peakMemory": 33256,
+    "computeTime": 155366.2783276794,
+    "peakMemory": 33209,
     "executedOperations": 2996424,
     "checks": {
       "getJD August": true,
@@ -54,8 +83,77 @@
       "atmosphere imports": false,
       "quiet import": false
     },
-    "label": "master (2019-11-05)",
+    "label": "master\n(2019-11-05)",
     "ref": "f0a6725"
+  },
+  {
+    "lines": 1042,
+    "operations": 1168,
+    "functions": 64,
+    "brokenFiles": 1,
+    "times": {
+      "getJD": 4.27352599799633,
+      "calcSunRiseSet": 180.27055996935815,
+      "twilightType": 867.3918701242656,
+      "calcTerminator": 180010.17700104663,
+      "radialDistance": 721.5719000669196
+    },
+    "computeTime": 181783.68485720517,
+    "peakMemory": 33209,
+    "executedOperations": 2996409,
+    "checks": {
+      "getJD August": true,
+      "getJD J2000": false,
+      "getJD January": false,
+      "getJD February": false,
+      "calcSunRtAscension": false,
+      "getDate past midnight": false,
+      "distConv meters": false,
+      "atmosphere imports": false,
+      "quiet import": false
+    },
+    "label": "Radar gate CSV\n(NRLMSISE-00 branch, 2020-01-10)",
+    "ref": "ed76cae"
+  },
+  {
+    "lines": 1044,
+    "operations": 1170,
+    "functions": 64,
+    "brokenFiles": 1,
+    "importError": "NameError: name 'msise00' is not defined",
+    "checks": {
+      "getJD August": false,
+      "getJD J2000": false,
+      "getJD January": false,
+      "getJD February": false,
+      "calcSunRtAscension": false,
+      "getDate past midnight": false,
+      "distConv meters": false,
+      "atmosphere imports": false,
+      "quiet import": true
+    },
+    "label": "Atmosphere model\n(NRLMSISE-00 branch, 2020-01-10)",
+    "ref": "fcd0d0d"
+  },
+  {
+    "lines": 1044,
+    "operations": 1170,
+    "functions": 64,
+    "brokenFiles": 1,
+    "importError": "NameError: name 'msise00' is not defined",
+    "checks": {
+      "getJD August": false,
+      "getJD J2000": false,
+      "getJD January": false,
+      "getJD February": false,
+      "calcSunRtAscension": false,
+      "getDate past midnight": false,
+      "distConv meters": false,
+      "atmosphere imports": false,
+      "quiet import": true
+    },
+    "label": "1m CSV output\n(NRLMSISE-00 branch, 2020-01-13)",
+    "ref": "978d0cd"
   },
   {
     "lines": 1022,
@@ -63,13 +161,13 @@
     "functions": 63,
     "brokenFiles": 1,
     "times": {
-      "getJD": 3.5285781952552497,
-      "calcSunRiseSet": 147.46135007590055,
-      "twilightType": 1119.3693900713697,
-      "calcTerminator": 119650.72500364234,
-      "radialDistance": 509.9887098185718
+      "getJD": 4.624217608943582,
+      "calcSunRiseSet": 164.81336602009833,
+      "twilightType": 832.5216098455712,
+      "calcTerminator": 146338.19967275485,
+      "radialDistance": 645.0495502213016
     },
-    "computeTime": 121431.07303180343,
+    "computeTime": 147985.20841645077,
     "peakMemory": 33303,
     "executedOperations": 2996424,
     "checks": {

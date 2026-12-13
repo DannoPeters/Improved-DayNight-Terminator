@@ -74,6 +74,10 @@ def addVersion(ref, label):
     history.append(results)
     json.dump(history, open(historyFile, 'w'), indent=2)
     passed = sum(results['checks'].values())
+    if 'importError' in results:
+        print("{label}: crashes on import ({error}), {lines} lines, {passed}/{total} checks".format(label=label,
+              error=results['importError'], lines=results['lines'], passed=passed, total=len(results['checks'])))
+        return history
     print("{label}: {time:.0f} us, {mem:.0f} KB, {ops} ops executed, {lines} lines, {passed}/{total} checks".format(
         label=label, time=results['computeTime'], mem=results['peakMemory']/1024, ops=results['executedOperations'],
         lines=results['lines'], passed=passed, total=len(results['checks'])))
@@ -96,10 +100,11 @@ def plotHistory():
     highest = 0
     for metric in plotMetrics:
         name, colour, marker = plotMetrics[metric]
-        values = [100.0*version[metric]/history[0][metric] for version in history]
+        #versions that crash on import have no runtime metrics, they show as a gap in the line
+        values = [100.0*version[metric]/history[0][metric] if metric in version else float('nan') for version in history]
         ax.plot(x, values, color=colour, marker=marker, markersize=7, linewidth=2, label=name, zorder=3,
                 markeredgecolor='white', markeredgewidth=1.5)
-        highest = max([highest] + values)
+        highest = max([highest] + [value for value in values if value == value])
 
     #fixed scale from 0 so timing noise of a few percent does not look like a big change
     ax.set_ylim(0, max(120, highest + 10))
@@ -107,14 +112,17 @@ def plotHistory():
     #correctness checks passed, written above each version
     for i, version in enumerate(history):
         passed = sum(version['checks'].values())
-        ax.annotate("{p}/{t} checks".format(p=passed, t=len(version['checks'])), (i, 1), xycoords=('data', 'axes fraction'),
+        text = "{p}/{t} checks".format(p=passed, t=len(version['checks']))
+        if 'importError' in version:
+            text += "\ncrashes on import"
+        ax.annotate(text, (i, 1), xycoords=('data', 'axes fraction'),
                     xytext=(0, 6), textcoords='offset points', ha='center', fontsize=8, color='#444444')
 
     ax.set_xticks(list(x))
-    ax.set_xticklabels(labels, rotation=20, ha='right', fontsize=8)
+    ax.set_xticklabels(labels, fontsize=8)
     ax.set_xlim(-0.4, len(history) - 0.6)
     ax.set_ylabel('% of first version (lower is better)')
-    ax.set_title('Code metrics by version', pad=24, loc='left')
+    ax.set_title('Code metrics by version', pad=34, loc='left')
     ax.grid(axis='y', color='#e6e6e6', linewidth=0.8)
     for side in ['top', 'right']:
         ax.spines[side].set_visible(False)
