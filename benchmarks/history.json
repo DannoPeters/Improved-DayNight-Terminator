@@ -1,0 +1,89 @@
+[
+  {
+    "lines": 1022,
+    "operations": 1154,
+    "functions": 63,
+    "brokenFiles": 1,
+    "times": {
+      "getJD": 3.3690451993606985,
+      "calcSunRiseSet": 139.20422596856952,
+      "twilightType": 517.158440197818,
+      "calcTerminator": 113772.5396741492,
+      "radialDistance": 505.8330396423116
+    },
+    "computeTime": 114938.10442515726,
+    "peakMemory": 33303,
+    "executedOperations": 2996424,
+    "checks": {
+      "getJD August": true,
+      "getJD J2000": false,
+      "getJD January": false,
+      "getJD February": false,
+      "calcSunRtAscension": false,
+      "getDate past midnight": false,
+      "distConv meters": false,
+      "atmosphere imports": false,
+      "quiet import": false
+    },
+    "label": "Original upload (2019-09-16)",
+    "ref": "c73a666"
+  },
+  {
+    "lines": 1022,
+    "operations": 1154,
+    "functions": 63,
+    "brokenFiles": 1,
+    "times": {
+      "getJD": 3.5016049980185926,
+      "calcSunRiseSet": 129.03247796930373,
+      "twilightType": 515.3518699808046,
+      "calcTerminator": 114282.03833444665,
+      "radialDistance": 524.2977396119386
+    },
+    "computeTime": 115454.22202700672,
+    "peakMemory": 33256,
+    "executedOperations": 2996424,
+    "checks": {
+      "getJD August": true,
+      "getJD J2000": false,
+      "getJD January": false,
+      "getJD February": false,
+      "calcSunRtAscension": false,
+      "getDate past midnight": false,
+      "distConv meters": false,
+      "atmosphere imports": false,
+      "quiet import": false
+    },
+    "label": "master (2019-11-05)",
+    "ref": "f0a6725"
+  },
+  {
+    "lines": 1022,
+    "operations": 1154,
+    "functions": 63,
+    "brokenFiles": 1,
+    "times": {
+      "getJD": 3.5285781952552497,
+      "calcSunRiseSet": 147.46135007590055,
+      "twilightType": 1119.3693900713697,
+      "calcTerminator": 119650.72500364234,
+      "radialDistance": 509.9887098185718
+    },
+    "computeTime": 121431.07303180343,
+    "peakMemory": 33303,
+    "executedOperations": 2996424,
+    "checks": {
+      "getJD August": true,
+      "getJD J2000": false,
+      "getJD January": false,
+      "getJD February": false,
+      "calcSunRtAscension": false,
+      "getDate past midnight": false,
+      "distConv meters": false,
+      "atmosphere imports": false,
+      "quiet import": false
+    },
+    "label": "PR #2 benchmarks",
+    "ref": "working tree"
+  }
+]

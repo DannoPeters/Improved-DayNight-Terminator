@@ -21,3 +21,13 @@ To run the benchmarks yourself:
 python3 benchmarks/benchmark.py "description of the change"
 
 This adds a row to [benchmarks/RESULTS.md](benchmarks/RESULTS.md), so the table shows how much faster each update made things compared to the original code.
+
+To track the overall improvement over time, `benchmarks/metrics.py` measures each version of the code: compute time, peak memory, operations executed, lines of code, operations in the source and how many correctness checks pass. Each value is plotted as a percentage of the original 2019 upload (needs Python 3.12+ and matplotlib):
+
+python3 benchmarks/metrics.py <git ref or --working> "label"
+
+![Code metrics by version](benchmarks/history.png)
+
+### Notable gains
+
+- Baseline: the original upload passes 1 of 9 correctness checks. getJD is wrong for January and February, calcSunRtAscension crashes, getDate fails past midnight, distConv turns meters into 0, the atmosphere module doesn't compile, and the modules print output when imported.
