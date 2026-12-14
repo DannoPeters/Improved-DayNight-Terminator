@@ -26,7 +26,7 @@ To track the overall improvement over time, `benchmarks/metrics.py` measures eac
 
 python3 benchmarks/metrics.py <git ref or --working> "label"
 
-The history also includes the older updates from the NRLMSISE-00 branch that never made it into master. None of those changed the timed calculations, so their differences in compute time are just run-to-run noise (around 10-15%). The last two crash on import because test() calls msise00, which was removed, so only their source can be measured.
+The history also includes the older updates from the NRLMSISE-00 branch that never made it into main. None of those changed the timed calculations, so their differences in compute time are just run-to-run noise (around 10-15%). The last two crash on import because test() calls msise00, which was removed, so only their source can be measured.
 
 ![Code metrics by version](benchmarks/history.png)
 
