@@ -301,20 +301,20 @@
     "ref": "working tree"
   },
   {
-    "lines": 935,
-    "operations": 1061,
-    "functions": 65,
+    "lines": 929,
+    "operations": 1064,
+    "functions": 64,
     "brokenFiles": 0,
     "times": {
-      "getJD": 1.1568738002097234,
-      "calcSunRiseSet": 163.26242800278123,
-      "twilightType": 35.217719996580854,
-      "calcTerminator": 93146.6903348337,
-      "radialDistance": 157.2160900104791
+      "getJD": 1.0596072010230273,
+      "calcSunRiseSet": 144.74864800286014,
+      "twilightType": 36.66440003144089,
+      "calcTerminator": 95887.93933410973,
+      "radialDistance": 211.93571003095713
     },
-    "computeTime": 93503.54344664374,
-    "peakMemory": 33231,
-    "executedOperations": 2972434,
+    "computeTime": 96282.34769937601,
+    "peakMemory": 33372,
+    "executedOperations": 2975543,
     "checks": {
       "getJD August": true,
       "getJD J2000": true,
@@ -323,6 +323,37 @@
       "calcSunRtAscension": true,
       "getDate past midnight": true,
       "distConv meters": true,
+      "radialDistance pole": true,
+      "atmosphere imports": true,
+      "quiet import": true
+    },
+    "label": "PR #18 radialDistance course and wrap",
+    "ref": "working tree"
+  },
+  {
+    "lines": 937,
+    "operations": 1080,
+    "functions": 65,
+    "brokenFiles": 0,
+    "times": {
+      "getJD": 1.646414199785795,
+      "calcSunRiseSet": 184.57191599009093,
+      "twilightType": 36.82722999656107,
+      "calcTerminator": 108079.22733268545,
+      "radialDistance": 217.59113995358348
+    },
+    "computeTime": 108519.86403282547,
+    "peakMemory": 33043,
+    "executedOperations": 2975608,
+    "checks": {
+      "getJD August": true,
+      "getJD J2000": true,
+      "getJD January": true,
+      "getJD February": true,
+      "calcSunRtAscension": true,
+      "getDate past midnight": true,
+      "distConv meters": true,
+      "radialDistance pole": true,
       "negative altitude": true,
       "getJD timezone": true,
       "atmosphere imports": true,
