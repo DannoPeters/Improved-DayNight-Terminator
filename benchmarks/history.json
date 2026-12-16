@@ -301,20 +301,20 @@
     "ref": "working tree"
   },
   {
-    "lines": 637,
-    "operations": 679,
-    "functions": 44,
+    "lines": 929,
+    "operations": 1064,
+    "functions": 64,
     "brokenFiles": 0,
     "times": {
-      "getJD": 1.0837945999810472,
-      "calcSunRiseSet": 150.92951600672677,
-      "twilightType": 33.19652998470701,
-      "calcTerminator": 91233.72366836217,
-      "radialDistance": 153.2719100214308
+      "getJD": 1.0596072010230273,
+      "calcSunRiseSet": 144.74864800286014,
+      "twilightType": 36.66440003144089,
+      "calcTerminator": 95887.93933410973,
+      "radialDistance": 211.93571003095713
     },
-    "computeTime": 91572.20541897502,
-    "peakMemory": 33278,
-    "executedOperations": 2972369,
+    "computeTime": 96282.34769937601,
+    "peakMemory": 33372,
+    "executedOperations": 2975543,
     "checks": {
       "getJD August": true,
       "getJD J2000": true,
@@ -323,6 +323,71 @@
       "calcSunRtAscension": true,
       "getDate past midnight": true,
       "distConv meters": true,
+      "radialDistance pole": true,
+      "atmosphere imports": true,
+      "quiet import": true
+    },
+    "label": "PR #18 radialDistance course and wrap",
+    "ref": "working tree"
+  },
+  {
+    "lines": 937,
+    "operations": 1080,
+    "functions": 65,
+    "brokenFiles": 0,
+    "times": {
+      "getJD": 1.646414199785795,
+      "calcSunRiseSet": 184.57191599009093,
+      "twilightType": 36.82722999656107,
+      "calcTerminator": 108079.22733268545,
+      "radialDistance": 217.59113995358348
+    },
+    "computeTime": 108519.86403282547,
+    "peakMemory": 33043,
+    "executedOperations": 2975608,
+    "checks": {
+      "getJD August": true,
+      "getJD J2000": true,
+      "getJD January": true,
+      "getJD February": true,
+      "calcSunRtAscension": true,
+      "getDate past midnight": true,
+      "distConv meters": true,
+      "radialDistance pole": true,
+      "negative altitude": true,
+      "getJD timezone": true,
+      "atmosphere imports": true,
+      "quiet import": true
+    },
+    "label": "PR #19 negative altitude and getJD timezone",
+    "ref": "working tree"
+  },
+  {
+    "lines": 647,
+    "operations": 714,
+    "functions": 45,
+    "brokenFiles": 0,
+    "times": {
+      "getJD": 1.4141994004603475,
+      "calcSunRiseSet": 159.98785599367693,
+      "twilightType": 35.02389001369011,
+      "calcTerminator": 93450.77666754757,
+      "radialDistance": 210.8294200297678
+    },
+    "computeTime": 93858.03203298517,
+    "peakMemory": 33231,
+    "executedOperations": 2975608,
+    "checks": {
+      "getJD August": true,
+      "getJD J2000": true,
+      "getJD January": true,
+      "getJD February": true,
+      "calcSunRtAscension": true,
+      "getDate past midnight": true,
+      "distConv meters": true,
+      "radialDistance pole": true,
+      "negative altitude": true,
+      "getJD timezone": true,
       "atmosphere imports": true,
       "quiet import": true
     },
