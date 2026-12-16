@@ -11,3 +11,4 @@ Times in microseconds per call (best of 5), lower is better. Run with `python3 b
 | 2026-12-19 | geoConverter fixes, quiet import | 1.03 | 135.60 | 34.32 | 94687.15 | 161.50 |
 | 2026-12-19 | radialDistance great-circle course, longitude wrap | 1.04 | 205.14 | 34.95 | 94183.03 | 213.91 |
 | 2026-12-20 | negative altitude clamp, getJD timezone | 2.40 | 160.53 | 37.61 | 96275.87 | 235.09 |
+| 2026-12-20 | minutesPastMidnight replaced by calcSun shim | 1.78 | 155.09 | 36.33 | 94282.98 | 218.36 |
