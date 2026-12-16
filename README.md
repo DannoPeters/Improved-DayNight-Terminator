@@ -40,3 +40,7 @@ The history also includes the older updates from the NRLMSISE-00 branch that nev
 - radialDistance course fix (PR #18): long paths now follow the great circle instead of drifting off it (the Saskatoon 3233 km example moves from 53.0N 58.7W to the correct 44.5N 63.7W), paths over a pole come out on the far side, and longitudes are wrapped into -180 to 180. Added a pole/antimeridian check, 10 of 10 pass. It costs about 50 microseconds per call (162 to 214) for the extra course calculation.
 - Negative altitude and timezone fixes (PR #19): locations below sea level get sunrise/sunset times instead of none at all, and getJD converts timezone-aware datetimes to UTC instead of treating their local time as UTC (which put the sun up to 12 hours off). Two new checks, 12 of 12 pass. Speed is unchanged.
 - minutesPastMidnight cleanup (PR #20): the old copy of the sun calculations, which had drifted and gave twilight times about 6 minutes off, now just uses superdarn_calcSun. That removes about 350 duplicate lines (937 to 647 measured lines of code).
+
+## License
+
+GPL-3.0, the same as SuperDARN's RST and Borealis (see LICENSE). superdarn_calcSun is a translation of DaViTpy's calcSun, which is GPL-3.0.
