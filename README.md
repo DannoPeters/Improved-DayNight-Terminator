@@ -11,3 +11,27 @@ dateutil: pip install python-dateutil
 
 Note if Pyhton 3 is NOT the default onyour system, you may need to run pyhton3 -m pip install ... otherwise dependencies will only be installed for your default python. Alternatively, if you are ready to amke the switch to pyhton 3, you can change your system default
 
+
+## Revisiting my code from college
+
+I wrote this project while I was in college, and I'm going back through it now to fix bugs, clean things up and make it faster. To see whether the changes actually help, I time the main calculations before and after each update.
+
+To run the benchmarks yourself:
+
+python3 benchmarks/benchmark.py "description of the change"
+
+This adds a row to [benchmarks/RESULTS.md](benchmarks/RESULTS.md), so the table shows how much faster each update made things compared to the original code.
+
+To track the overall improvement over time, `benchmarks/metrics.py` measures each version of the code: compute time, peak memory, operations executed, lines of code, operations in the source and how many correctness checks pass. Each value is plotted as a percentage of the original 2019 upload (needs Python 3.12+ and matplotlib):
+
+python3 benchmarks/metrics.py <git ref or --working> "label"
+
+The history also includes the older updates from the NRLMSISE-00 branch that never made it into master. None of those changed the timed calculations, so their differences in compute time are just run-to-run noise (around 10-15%). The last two crash on import because test() calls msise00, which was removed, so only their source can be measured.
+
+![Code metrics by version](benchmarks/history.png)
+
+### Notable gains
+
+- Baseline: the original upload passes 1 of 9 correctness checks. getJD is wrong for January and February, calcSunRtAscension crashes, getDate fails past midnight, distConv turns meters into 0, the atmosphere module doesn't compile, and the modules print output when imported.
+- getJD fix (PR #8): January and February dates now give the right Julian date, so 4 of 9 correctness checks pass (up from 1). getJD is also about 3x faster (6.8 to 2.1 microseconds per call) since it no longer imports dateutil on every call.
+- calcSun fixes (PR #9 by Beehtrix, PR #10): calcSunRtAscension no longer crashes, sunrise/sunset times that fall on the previous or next day get the right date, polar day/night returns no time instead of midnight, and twilightType no longer reports polar night as daytime or misses the previous evening's twilight after midnight. 6 of 9 correctness checks pass. twilightType is about 15x faster (668 to 44 microseconds per call) since it reads the sun's elevation at that moment instead of computing all eight rise/set events.
