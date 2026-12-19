@@ -2,40 +2,21 @@
 # Authors: Marina Schmidt and Danno Peters
 
 """
-This module contains SuperDARN radar information
+This module contains the standard atmosphere (temperature, pressure and density by altitude)
 """
+import bisect
 from typing import NamedTuple
 
 
 """
-_Radar Class - Used to store relevent information about the SuperDARN Radars
-      Nested inside of _Radar Named Tuple, composed of three floats representing location and boresight direction
-      
-      name: full text of radar name
-      stid: station number
-      acronym: three letter station acronym
-      beams: number of possible beams
-      gates: number of range gates per beam
-      geographic: Named Tuple containing geographic latitude longitude and boresight
-      geomagnetic: Named Tuple containing geomagnetic latitude longitude and boresight
-      hemisphere: _Hemisphere
-      institute: full text name of institution operating the radar site
+_Atmosphere Class - one row of the standard atmosphere table
+
+      layer: name of the atmospheric layer
+      temperature: Kelvin
+      pressure: Pascals
+      density: kilograms per cubic meter
+      altitude: meters
 """
-
-def temperature(altitude):
-  try:
-    temp = AtmospericConstants.standard[altitude].temperature
-  except:
-    alt = -2000
-    lower = None
-    upper = None
-    for alt in AtmospericConstants.standard
-      if alt.altitude < altitude:
-        lower = alt.altitude
-    
-  return temp
-
-
 class _Atmosphere(NamedTuple):
     layer: str
     temperature: float #Kelvin
@@ -43,20 +24,34 @@ class _Atmosphere(NamedTuple):
     density: float #kilograms per cubicmeter
     altitude: int #meters
 
-"""
-SuperDARNRadars Class - contains a dictionary of Nested Named Tuples with information about each radar
-    Dictioanry index is the radar station ID number
-    
-    Accessed using SuperDARNRadars.radar[**StationID**].**Tuple Name**
-        Where:  
-                **StationID** is an integer station ID, ie 5
-                **Tuple Name** is the name of a tuple, ie institute 
 
+def temperature(altitude):
+    """
+    Temperature (Kelvin) of the standard atmosphere at altitude (meters)
+    Altitudes between table rows are linearly interpolated
+    Raises ValueError for altitudes outside of the table (-2000 m to 900000 m)
+    """
+    altitudes = AtmospericConstants.altitudes
+    if altitude < altitudes[0] or altitude > altitudes[-1]:
+        raise ValueError("altitude {} m is outside of the standard atmosphere table ({} m to {} m)".format(
+                         altitude, altitudes[0], altitudes[-1]))
+    upperIndex = bisect.bisect_left(altitudes, altitude)
+    upper = AtmospericConstants.standard[altitudes[upperIndex]]
+    if upper.altitude == altitude:
+        return upper.temperature
+    lower = AtmospericConstants.standard[altitudes[upperIndex - 1]]
+    fraction = (altitude - lower.altitude) / (upper.altitude - lower.altitude)
+    return lower.temperature + fraction * (upper.temperature - lower.temperature)
+
+
+"""
+AtmospericConstants Class - contains a dictionary of _Atmosphere Named Tuples, indexed by altitude in meters
+
+    Accessed using AtmospericConstants.standard[**altitude**].**Tuple Name**
         Example:
-                SuperDARNRadars.radar[5].institute retuns the string "University of Saskatchewan"
+                AtmospericConstants.standard[0].temperature returns 288.15
 """
 class AtmospericConstants():
-    # Information obtained from http://vt.superdarn.org/tiki-index.php?page=Radar+Overview
     standard = {-2000:  _Atmosphere( 'Troposphere',   301.15,         127774.0,         1.47808,              -2000), 
                 -1000:  _Atmosphere( 'Troposphere',   294.65,         113929.0,         1.3470,               -1000), 
                 0:      _Atmosphere( 'Troposphere',   288.15,         101325.0,         1.2250,               0), 
@@ -126,3 +121,4 @@ class AtmospericConstants():
                 900000: _Atmosphere( 'Exosphere',     1011.53790,     0.000000009470,   0.00000000000000546,  900000)
 
               }
+    altitudes = sorted(standard)
