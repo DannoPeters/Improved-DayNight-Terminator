@@ -94,6 +94,7 @@ def runChecks(calcSun, geoConv, codeDir, importOutput):
                 'calcSunRtAscension':   lambda: calcSun.calcSunRtAscension(0.19) is not None,
                 'getDate past midnight':lambda: calcSun.getDate(1500, date).day == date.day + 1,
                 'distConv meters':      lambda: abs(geoConv.distConv(1000, 'm') - 1000) < 1e-9,
+                'radialDistance pole':  lambda: all(abs(a - b) < 0.01 for a, b in zip(geoConv.radialDistance(89, 0, 0, 500, 'km'), (86.5, -180.0))) and abs(geoConv.radialDistance(0, 179, 90, 500, 'km')[1] + 176.5) < 0.01,
                 'atmosphere imports':   lambda: compile(open(os.path.join(codeDir, 'superdarn_standardAtmosphere.py')).read(), 'atm', 'exec') is not None,
                 'quiet import':         lambda: importOutput == ''}
     results = {}
