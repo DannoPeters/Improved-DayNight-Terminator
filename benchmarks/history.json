@@ -270,5 +270,34 @@
     },
     "label": "PR #11 standardAtmosphere fix",
     "ref": "working tree"
+  },
+  {
+    "lines": 927,
+    "operations": 1045,
+    "functions": 64,
+    "brokenFiles": 0,
+    "times": {
+      "getJD": 1.0767454004962929,
+      "calcSunRiseSet": 138.7029900070047,
+      "twilightType": 33.13811001135036,
+      "calcTerminator": 93695.47266639226,
+      "radialDistance": 156.83894001995213
+    },
+    "computeTime": 94025.22945183107,
+    "peakMemory": 33278,
+    "executedOperations": 2972369,
+    "checks": {
+      "getJD August": true,
+      "getJD J2000": true,
+      "getJD January": true,
+      "getJD February": true,
+      "calcSunRtAscension": true,
+      "getDate past midnight": true,
+      "distConv meters": true,
+      "atmosphere imports": true,
+      "quiet import": true
+    },
+    "label": "PR #17 geoConverter fixes",
+    "ref": "working tree"
   }
 ]
