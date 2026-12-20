@@ -15,6 +15,7 @@ python3 benchmarks/measure.py <directory containing the code>
 """
 
 import io
+import math
 import os
 import sys
 import ast
@@ -94,6 +95,8 @@ def runChecks(calcSun, geoConv, codeDir, importOutput):
                 'calcSunRtAscension':   lambda: calcSun.calcSunRtAscension(0.19) is not None,
                 'getDate past midnight':lambda: calcSun.getDate(1500, date).day == date.day + 1,
                 'distConv meters':      lambda: abs(geoConv.distConv(1000, 'm') - 1000) < 1e-9,
+                'negative altitude':    lambda: not math.isnan(calcSun.calcSunRiseSet(calcSun.getJD(date), 52.13, -106.67, -6, 0, -10)[0]),
+                'getJD timezone':       lambda: abs(calcSun.getJD(datetime.datetime(2019,8,14,6, tzinfo=datetime.timezone(datetime.timedelta(hours=-6)))) - calcSun.getJD(datetime.datetime(2019,8,14,12))) < 1e-9,
                 'atmosphere imports':   lambda: compile(open(os.path.join(codeDir, 'superdarn_standardAtmosphere.py')).read(), 'atm', 'exec') is not None,
                 'quiet import':         lambda: importOutput == ''}
     results = {}
