@@ -211,7 +211,7 @@ def calcHourAngleSunrise( lat, solarDec, solarDepression=0, altitude=0):
                 else if altitude < 20000:
                     temperature = -56.5 #Celcius'''
     atmosphericCorr = (pressure/101)*(283/(273+temperature))
-    altCorr = -2.076*numpy.sqrt(altitude)/60 #simple version more complex is below (appear to agree within error)
+    altCorr = horizonDip(altitude)
     HAarg = (numpy.sin(numpy.radians(-0.83*atmosphericCorr+altCorr) - numpy.radians(solarDepression) ) - (numpy.sin(LattitudeRad)*numpy.sin(solarDecRad )) ) / ( numpy.cos(LattitudeRad)*numpy.cos(solarDecRad ) )
     with numpy.errstate(invalid="ignore"): #NaN when the sun never reaches this depression (polar day/night)
         HA = numpy.arccos(HAarg)
@@ -368,9 +368,19 @@ def calcTerminator( date, latitudes, longitudes,nlats=50,nlons=50 ):
     return lats, lons, zen, numpy.array(term)
 
 
+def horizonDip(altitude):
+    """Dip of the horizon (degrees, negative) for an observer at altitude (meters)
+    Altitudes below 0 get no dip: the horizon is about level with the observer, and sqrt would give NaN
+    """
+    return -2.076*numpy.sqrt(numpy.maximum(altitude, 0))/60
+
+
 def getJD(date):
     """Calculate the julian date from a python datetime object.
+    Naive datetimes are taken as UTC, aware datetimes are converted to UTC first
     """
+    if date.tzinfo is not None and date.utcoffset() is not None:
+        date = date.astimezone(datetime.timezone.utc)
 
     #January and February count as months 13 and 14 of the previous year (Meeus, Astronomical Algorithms ch. 7)
     year = date.year
@@ -382,7 +392,7 @@ def getJD(date):
     A = year//100
     B = 2 - A + A//4
     julianDate2000 = math.floor(365.25*(year + 4716)) + math.floor(30.6001*(month + 1)) + date.day + B - 1524.5
-    julianDate2000 = julianDate2000 + date.hour/24.0 + date.minute/1440.0 + date.second/86400.0
+    julianDate2000 = julianDate2000 + date.hour/24.0 + date.minute/1440.0 + date.second/86400.0 + date.microsecond/86400e6
     return julianDate2000
 
 def getDate(minPastMidnight, date=datetime.datetime(2000,1,1)):
@@ -398,43 +408,43 @@ def getDate(minPastMidnight, date=datetime.datetime(2000,1,1)):
 #######################################################################################################################################################
 
 def sunRise(date, lat, lon, elevation=0, UTCoffset=0, daylightSavings=0):
-    Rise, Set = calcSunRiseSet(getJD(date), lat, lon, UTCoffset, daylightSavings, elevation)
+    Rise, Set = calcSunRiseSet(getJD(date.replace(tzinfo=None)), lat, lon, UTCoffset, daylightSavings, elevation)
     Rise = getDate(Rise, date)
     return Rise
 
 def sunSet(date, lat, lon, elevation=0, UTCoffset=0, daylightSavings=0):
-    Rise, Set = calcSunRiseSet(getJD(date), lat, lon, UTCoffset, daylightSavings, elevation)
+    Rise, Set = calcSunRiseSet(getJD(date.replace(tzinfo=None)), lat, lon, UTCoffset, daylightSavings, elevation)
     Set = getDate(Set, date)
     return Set
 
 def civilRise(date, lat, lon, elevation=0, UTCoffset=0, daylightSavings=0):
-    Rise, Set = calcSunRiseSet(getJD(date), lat, lon, UTCoffset, daylightSavings, elevation, 'Civil')
+    Rise, Set = calcSunRiseSet(getJD(date.replace(tzinfo=None)), lat, lon, UTCoffset, daylightSavings, elevation, 'Civil')
     Rise = getDate(Rise, date)
     return Rise
 
 
 def civilSet(date, lat, lon, elevation=0, UTCoffset=0, daylightSavings=0):
-    Rise, Set = calcSunRiseSet(getJD(date), lat, lon, UTCoffset, daylightSavings, elevation, 'Civil')
+    Rise, Set = calcSunRiseSet(getJD(date.replace(tzinfo=None)), lat, lon, UTCoffset, daylightSavings, elevation, 'Civil')
     Set = getDate(Set, date)
     return Set
 
 def nauticalRise(date, lat, lon, elevation=0, UTCoffset=0, daylightSavings=0):
-    Rise, Set = calcSunRiseSet(getJD(date), lat, lon, UTCoffset, daylightSavings, elevation, 'Nautical')
+    Rise, Set = calcSunRiseSet(getJD(date.replace(tzinfo=None)), lat, lon, UTCoffset, daylightSavings, elevation, 'Nautical')
     Rise = getDate(Rise, date)
     return Rise
 
 def nauticalSet(date, lat, lon, elevation=0, UTCoffset=0, daylightSavings=0):
-    Rise, Set = calcSunRiseSet(getJD(date), lat, lon, UTCoffset, daylightSavings, elevation, 'Nautical')
+    Rise, Set = calcSunRiseSet(getJD(date.replace(tzinfo=None)), lat, lon, UTCoffset, daylightSavings, elevation, 'Nautical')
     Set = getDate(Set, date)
     return Set
 
 def astroRise(date, lat, lon, elevation=0, UTCoffset=0, daylightSavings=0):
-    Rise, Set = calcSunRiseSet(getJD(date), lat, lon, UTCoffset, daylightSavings, elevation, 'Astronomical')
+    Rise, Set = calcSunRiseSet(getJD(date.replace(tzinfo=None)), lat, lon, UTCoffset, daylightSavings, elevation, 'Astronomical')
     Rise = getDate(Rise, date)
     return Rise
 
 def astroSet(date, lat, lon, elevation=0, UTCoffset=0, daylightSavings=0):
-    Rise, Set = calcSunRiseSet(getJD(date), lat, lon, UTCoffset, daylightSavings, elevation, 'Astronomical')
+    Rise, Set = calcSunRiseSet(getJD(date.replace(tzinfo=None)), lat, lon, UTCoffset, daylightSavings, elevation, 'Astronomical')
     Set = getDate(Set, date)
     return Set
 
@@ -443,13 +453,13 @@ def twilightType(date, lat, lon, elevation=0, UTCoffset=0, daylightSavings=0):
     Uses the sun's elevation at that moment against the same thresholds as calcSunRiseSet
     """
     utcMinutes = date.hour*60.0 + date.minute + date.second/60.0 - (UTCoffset*60.0 + (60.0 if daylightSavings else 0.0))
-    t = calcTimeJulianCent(getJD(date.replace(hour=0, minute=0, second=0, microsecond=0)) + utcMinutes/1440.0)
+    t = calcTimeJulianCent(getJD(date.replace(hour=0, minute=0, second=0, microsecond=0, tzinfo=None)) + utcMinutes/1440.0)
     trueSolarTime = (utcMinutes + calcEquationOfTime(t) + 4.0*lon) % 1440.0
     hourAngle = numpy.radians(trueSolarTime/4.0 - 180.0)
     latRad = numpy.radians(lat)
     decRad = numpy.radians(calcSunDeclination(t))
     sunElevation = numpy.degrees(numpy.arcsin(numpy.sin(latRad)*numpy.sin(decRad) + numpy.cos(latRad)*numpy.cos(decRad)*numpy.cos(hourAngle)))
-    horizon = -0.83 - 2.076*numpy.sqrt(elevation)/60 #same refraction and altitude correction as calcHourAngleSunrise
+    horizon = -0.83 + horizonDip(elevation) #same refraction and altitude correction as calcHourAngleSunrise
     for depression, code in ((0, ['DAY', 4]), (5.2, ['CIV', 3]), (11.2, ['NAU', 2]), (17.2, ['AST', 1])):
         if sunElevation > horizon - depression:
             return code
@@ -461,7 +471,7 @@ def test():
     lat = 52.1332
     lon = -106.6700
     UTCoffset = -6
-    Rise, Set = calcSunRiseSet(getJD(date), lat, lon, UTCoffset, 0, 2000)
+    Rise, Set = calcSunRiseSet(getJD(date.replace(tzinfo=None)), lat, lon, UTCoffset, 0, 2000)
     Rise = getDate(Rise, date)
     Set = getDate(Set, date)
     date = datetime.datetime(2019,8,6,6,0,0)
