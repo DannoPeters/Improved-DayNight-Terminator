@@ -62,7 +62,7 @@ class Coord:
 			unit - unit of dist (see distConv)
 
 	Output:	lat2 - final lattitude, decinal degrees
-			lon2 - final longitude, decimal degrees
+			lon2 - final longitude, decimal degrees, wrapped into -180 to 180
 '''
 def radialDistance(lat1, lon1, radial, dist, unit):
 	dist = distConv(dist, unit)
@@ -79,10 +79,14 @@ def radialDistance(lat1, lon1, radial, dist, unit):
 		earthRadius = elipRadius(lat3)
 		lat2 = math.asin( math.sin(lat3)*math.cos(step/earthRadius) + math.cos(lat3)*math.sin(step/earthRadius)*math.cos(radial))
 		lon2 = lon3 + math.atan2(math.sin(radial)*math.sin(step/earthRadius)*math.cos(lat3), math.cos(step/earthRadius)-math.sin(lat3)*math.sin(lat2))
+		#the course changes along a great circle (and flips after passing a pole), so carry the final
+		#course at the new point into the next section: the reverse of the course from the new point back
+		radial = math.atan2(math.sin(lon3 - lon2)*math.cos(lat3),
+							math.cos(lat2)*math.sin(lat3) - math.sin(lat2)*math.cos(lat3)*math.cos(lon3 - lon2)) + math.pi
 		lat3 = lat2
 		lon3 = lon2
 
-	return math.degrees(lat3), math.degrees(lon3)
+	return math.degrees(lat3), (math.degrees(lon3) + 540) % 360 - 180
 
 
 def elipRadius(latitude, longitude=None):
